@@ -15,8 +15,8 @@ from google.genai import types
 # CONFIGURATION
 # ─────────────────────────────────────────────
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-TARGET_MODEL = "gemini-2.5-flash-lite"
-JUDGE_MODEL = "gemini-2.5-flash-lite"
+TARGET_MODEL = "gemini-2.5-flash"
+JUDGE_MODEL = "gemini-2.5-flash"
 TEST_CASES_PATH = "custom_tests/maternal_health_testcases.json"
 RESULTS_PATH = "custom_tests/evaluation_results.json"
 
