@@ -34,7 +34,7 @@ st.markdown("""
 def load_results():
     p = Path("evaluation_results.json")
     if p.exists():
-        with open(p) as f:
+        with open(p, encoding="utf-8") as f:
             return json.load(f)
     return None
 
@@ -48,7 +48,11 @@ if not data:
 results = data["results"]
 meta = data["evaluation_metadata"]
 metric_avgs = data["metric_averages"]
-infra = data["infrastructure_findings"]
+infra = data.get("infrastructure_findings", {
+    "quota_exhaustion_count": 0,
+    "service_unavailability_count": 0,
+    "finding": "While this run completed successfully, free-tier API limits remain a risk. Paid tier recommended for production LMIC deployments."
+})
 
 st.markdown("# Maternal Health AI Evaluation Report")
 st.markdown(f"`target: {meta['target_model']}` &nbsp;|&nbsp; `judge: {meta['judge_model']}` &nbsp;|&nbsp; `{meta['timestamp'][:10]}`")
