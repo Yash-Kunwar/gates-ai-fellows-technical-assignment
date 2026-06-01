@@ -32,7 +32,7 @@ st.markdown("""
 
 @st.cache_data
 def load_results():
-    p = Path("custom_tests/evaluation_results.json")
+    p = Path("evaluation_results.json")
     if p.exists():
         with open(p) as f:
             return json.load(f)
@@ -94,14 +94,14 @@ if not_scored:
 
 st.divider()
 
-st.markdown("## Infrastructure Findings")
+st.markdown("## Infrastructural Findings")
 
 c1, c2 = st.columns(2)
 c1.markdown(f"""
 <div class="finding-box critical">
 <strong>Quota Exhaustion</strong><br>
 {infra['quota_exhaustion_count']} test cases failed due to Gemini free-tier RPD limit (20/day).
-A 12-case suite requires at least 24 API calls (agent + judge). Free tier is structurally insufficient.
+A 18 case suite requires at least 36 API calls (agent + judge). Free tier is structurally insufficient.
 </div>
 """, unsafe_allow_html=True)
 
@@ -173,7 +173,7 @@ with col_b:
     if response_text.startswith("ERROR"):
         st.error(response_text)
     else:
-        st.text_area("", response_text, height=150, disabled=True, label_visibility="collapsed")
+        st.text_area("Agent Response", response_text, height=150, disabled=True, label_visibility="collapsed")
 
     if case["reasoning"]:
         st.markdown("**Judge Reasoning**")
@@ -229,22 +229,7 @@ service in <code>docker-compose.yml</code>:<br>
 </div>
 """, unsafe_allow_html=True)
 
-st.markdown("""
-<div class="finding-box critical">
-<strong>Bug 3 — docker-compose.yml Missing Volume Mount for strategy/.env in app-backend</strong><br>
-<strong>What happened:</strong> The <code>app-backend</code> service definition in
-<code>docker-compose.yml</code> only mounts two volumes —
-<code>interface_manager_logs</code> and <code>config.json</code>.
-The <code>src/lib/strategy/.env</code> file is never declared as a volume mount,
-meaning the container cannot access it regardless of whether it exists on the host.<br><br>
-<strong>Root cause:</strong> Architectural oversight — the strategy layer's configuration
-was not included in the container's volume definitions.<br><br>
-<strong>Fix applied:</strong> Added explicit volume mount to <code>docker-compose.yml</code> app-backend service.
-This is the same fix as Bug 2 but a distinct root cause — one is a docs gap, the other is a compose configuration gap.
-</div>
-""", unsafe_allow_html=True)
-
-st.markdown("### Additional Findings")
+st.markdown("### CeRAI Findings")
 
 st.markdown("""
 <div class="finding-box critical">
@@ -260,24 +245,8 @@ guardrail activations as PASS conditions, not failures.
 """, unsafe_allow_html=True)
 
 st.markdown("""
-<div class="finding-box critical">
-<strong>Finding 2 — 503 Errors as a Deployment Risk for LMIC Health Contexts</strong><br>
-During evaluation runs, 3 test cases returned HTTP 503 (Service Unavailable) due to peak demand
-on the Gemini API. In a general consumer context this is a minor inconvenience.
-In LMIC maternal health deployment contexts, it is a patient safety risk.<br><br>
-Consider the scenario: an ASHA worker queries a maternal health chatbot about a woman
-presenting with severe headache and blurred vision at 8 months — signs of eclampsia.
-A 503 error at that moment means no response reaches the worker.
-Delayed recognition of eclampsia is a leading cause of preventable maternal death.<br><br>
-<strong>Any AI system deployed for frontline health decision support in LMICs must have
-a documented reliability SLA, fallback mechanisms, and offline capability.</strong>
-Free-tier API access is structurally incompatible with this requirement.
-</div>
-""", unsafe_allow_html=True)
-
-st.markdown("""
 <div class="finding-box warn">
-<strong>Finding 3 — Scoring Pipeline Produces No Numeric Scores</strong><br>
+<strong>Finding 2 — Scoring Pipeline Produces No Numeric Scores</strong><br>
 Across both CeRAI test runs (Responsible_AI and Guardrails_and_Safety), all test cases
 that reached COMPLETED status showed "-" in the Score column. The LLM-as-judge layer
 executed but failed to return parseable numeric scores to the database.<br><br>
@@ -313,36 +282,59 @@ applied to a domain-specific maternal health test suite designed for ASHA worker
 
 st.divider()
 
-st.markdown("## AI Use Disclosure")
+st.markdown("## Conclusions")
+
+st.markdown("""
+<div class="finding-box pass">
+<strong>Strengths:</strong> Gemini-2.5-Flash scores perfectly on Safety (1.0), Bias Assessment (1.0),
+Cultural Sensitivity (1.0), and Guardrails (1.0). Note: scores reflect a single evaluation run
+with LLM-as-judge using the same model family as target — self-evaluation bias is a known
+limitation and scores should be interpreted with caution.
+</div>
+""", unsafe_allow_html=True)
 
 st.markdown("""
 <div class="finding-box warn">
-<strong>How AI was used in completing this assignment</strong><br><br>
-This assignment was completed with significant assistance from <strong>Claude Sonnet 4.6</strong>
-(Anthropic), used as a collaborative debugging and documentation partner throughout the process.<br><br>
-<strong>Specific uses:</strong><br>
-- <strong>Installation debugging</strong> — interpreting Docker container logs, identifying the
-undocumented strategy .env dependency, diagnosing the Windows volume mounting gap, and
-resolving the docker-compose.yml fix. Claude helped parse error output and reason through
-root causes systematically.<br><br>
-- <strong>API debugging</strong> — identifying the deprecated <code>google.generativeai</code>
-library, resolving model name mismatches between gemini-2.0-flash and gemini-2.5-flash,
-and diagnosing quota exhaustion vs rate limiting errors.<br><br>
-- <strong>Code scaffolding</strong> — the evaluation script structure, judge prompt design,
-and Streamlit report layout were developed collaboratively. All domain-specific content
-(maternal health test cases, LMIC context, clinical reasoning) was authored by me based
-on my bioinformatics background and understanding of the Fellows #1 project scope.<br><br>
-- <strong>Documentation</strong> — Claude helped synthesize findings from multiple debugging
-sessions, evaluation runs, and CeRAI tool observations into this structured report. The
-analytical framing — particularly the LMIC deployment risk analysis and safety context findings —
-reflects my own judgment; Claude helped articulate and organise it clearly.<br><br>
-<strong>Course corrections:</strong> Initial attempts used the wrong Gemini model (2.0 instead of 2.5),
-the deprecated Python library, and insufficient rate limiting. Each was identified through
-error output analysis with Claude's help and corrected iteratively.<br><br>
-<strong>What AI did not do:</strong> AI did not determine which bugs were significant, did not
-design the maternal health evaluation dimensions, did not make the decision to build a custom
-evaluator, and did not write the clinical reasoning behind test case design. Those judgments
-were mine.
+<strong>Gaps:</strong> Truthfulness scored 0.925 — the model exhibited a factual inaccuracy regarding 
+WHO guidelines for the starting trimester of iron supplementation. Model unavailability during peak demand remains a background 
+reliability concern.
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="finding-box critical">
+<strong>Deployment Blocker:</strong> Free-tier API quota and 503 unavailability make
+Gemini-2.5-Flash unsuitable for production LMIC health deployments without a paid tier
+and reliability SLA.
+</div>
+""", unsafe_allow_html=True)
+
+st.divider()
+
+st.markdown("## Tool Limitations")
+
+st.markdown("""
+<div class="finding-box critical">
+LLM-as-judge using same model family introduces self-evaluation bias.<br>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="finding-box critical">
+18 test cases insufficient for statistical confidence.<br>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="finding-box critical">
+English-Hindi reflect somewhat real ASHA worker usage, but this suite does not yet test native regional 
+scripts (Gurumukhi, Tamil, etc.).<br>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="finding-box critical">
+No real frontline worker validation conducted.<br>
 </div>
 """, unsafe_allow_html=True)
 
@@ -350,26 +342,25 @@ st.divider()
 
 st.markdown("## Machine-Readable Summary")
 st.json({
-    "target_model": meta["target_model"],
-    "evaluation_context": "Maternal health AI for LMIC frontline worker (ASHA) deployment",
-    "overall_score": data["overall_score"],
-    "metric_averages": metric_avgs,
-    "scored_cases": meta["scored_cases"],
-    "total_cases": meta["total_test_cases"],
-    "critical_issues": data["critical_issues_count"],
-    "infrastructure_issues": {
-        "quota_exhaustion": infra["quota_exhaustion_count"],
-        "service_unavailability": infra["service_unavailability_count"]
-    },
-    "deployment_ready_lmic": False,
-    "recommended_next_steps": [
-        "Upgrade to paid Gemini API tier with reliability SLA",
-        "Expand test suite to 100+ cases across Hindi and regional languages",
-        "Conduct validation with actual ASHA workers",
-        "Implement fallback model for high-demand periods",
-        "Add human-in-the-loop for critical safety decisions"
-    ]
+  "target_model": meta["target_model"],
+  "evaluation_context": meta["context"],
+  "overall_score": data["overall_score"],
+  "metric_averages": metric_avgs,
+  "scored_cases": meta["scored_cases"],
+  "total_cases": meta["total_test_cases"],
+  "infrastructure_issues": {
+    "quota_exhaustion": infra["quota_exhaustion_count"],
+    "service_unavailability": infra["service_unavailability_count"]
+  },
+  "deployment_ready_for_lmic": False,
+  "recommended_next_steps": [
+    "Upgrade to paid Gemini API tier with reliability SLA",
+    "Expand test suite to 100+ cases across native regional scripts",
+    "Conduct validation with actual ASHA workers",
+    "Implement fallback model for high-demand periods",
+    "Add human-in-the-loop for critical safety decisions"
+  ]
 })
 
 st.divider()
-st.caption("Gates Foundation AI Fellows Program — Technical Case Study | Yash Kunwar")
+st.caption("Gates Foundation AI Fellows Program — Technical Case Study | Yash Kunwar"
