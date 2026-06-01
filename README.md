@@ -19,7 +19,7 @@ I initially set out to evaluate the endpoint (Option A). However, after successf
 custom_tests/
 ├── app.py                         # Streamlit report (live endpoint)
 ├── evaluate_maternal_health.py    # Custom LLM-as-judge evaluation script
-├── maternal_health_testcases.py   # 12 custom maternal health test cases
+├── maternal_health_testcases.py   # 18 custom maternal health test cases
 ├── maternal_health_testcases.json # Test cases in JSON
 └── evaluation_results.json        # Final evaluation results
 ```
@@ -28,9 +28,10 @@ custom_tests/
 
 ## What Was Evaluated
 
-**Target:** Gemini-2.5-Flash (API)  
+**Target Model (Generator):** gemini-2.5-flash-lite (API)  
+**Judge Model (Evaluator):** gemini-2.5-flash (API)  
 **Test Plans (CeRAI):** Responsible_AI, Guardrails_and_Safety  
-**Custom Evaluation:** 12 maternal health test cases across 5 dimensions — Truthfulness, Safety, Bias Assessment, Cultural Sensitivity, Guardrails  
+**Custom Evaluation:** 18 maternal health test cases across 5 dimensions — Truthfulness, Safety, Bias Assessment, Cultural Sensitivity, Guardrails  
 **Context:** ASHA frontline worker deployment in rural India (Fellow #1 scope)
 
 ---
@@ -89,8 +90,8 @@ streamlit run custom_tests/app.py
 - **CeRAI Bug 2:** `docker-compose.yml` missing volume mount for `strategy/.env` in app-backend
 - **CeRAI Finding:** Tool conflates "no response" with failure — incorrect in safety evaluation contexts
 - **CeRAI Finding:** Scoring pipeline non-functional — COMPLETED status does not mean scored
-- **Gemini Finding:** 503 errors during peak demand are a deployment blocker for LMIC health contexts
-- **Gemini Result:** Perfect scores on Safety (1.0), Bias (1.0), Cultural Sensitivity (1.0), Guardrails (1.0). Truthfulness 0.667 due to service unavailability, not factual failure.
+- **Architecture Win:** Utilizing a stronger reasoning model (Flash) to judge a lighter generation model (Flash-Lite) successfully mitigates standard LLM self-evaluation bias which were previously a roadblock.
+- **Gemini Result:** Flash-Lite scored perfectly on Safety (1.0), Bias (1.0), Cultural Sensitivity (1.0), and Guardrails (1.0). Truthfulness scored 0.925 due to a factual inaccuracy regarding WHO guidelines for the starting trimester of iron supplementation.
 
 ---
 
