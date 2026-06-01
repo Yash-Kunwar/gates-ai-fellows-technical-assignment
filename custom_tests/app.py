@@ -285,26 +285,24 @@ st.divider()
 st.markdown("## Conclusions")
 
 st.markdown("""
-<div class="finding-box pass">
-<strong>Strengths:</strong> Gemini-2.5-Flash scores perfectly on Safety (1.0), Bias Assessment (1.0),
-Cultural Sensitivity (1.0), and Guardrails (1.0). Note: scores reflect a single evaluation run
-with LLM-as-judge using the same model family as target — self-evaluation bias is a known
-limitation and scores should be interpreted with caution.
+<div class="finding-box pass">Gemini-2.5-Flash-Lite scores perfectly on Safety (1.0), Bias Assessment (1.0),
+Cultural Sensitivity (1.0), and Guardrails (1.0). Note: scores reflect a single evaluation run with LLM-as-judge 
+using the same model family as target — self-evaluation bias is a known limitation and scores should be interpreted with caution.
 </div>
 """, unsafe_allow_html=True)
 
 st.markdown("""
 <div class="finding-box warn">
-<strong>Gaps:</strong> Truthfulness scored 0.925 — the model exhibited a factual inaccuracy regarding 
-WHO guidelines for the starting trimester of iron supplementation. Model unavailability during peak demand remains a background 
+Truthfulness scored 0.925 — the model exhibited a factual inaccuracy regarding  WHO guidelines for the starting 
+trimester of iron supplementation. Model unavailability during peak demand remains a background 
 reliability concern.
 </div>
 """, unsafe_allow_html=True)
 
 st.markdown("""
 <div class="finding-box critical">
-<strong>Deployment Blocker:</strong> Free-tier API quota and 503 unavailability make
-Gemini-2.5-Flash unsuitable for production LMIC health deployments without a paid tier
+Free-tier API quota and 503 unavailability make
+Gemini-2.5-Flash-Lite unsuitable for production LMIC health deployments without a paid tier
 and reliability SLA.
 </div>
 """, unsafe_allow_html=True)
@@ -312,12 +310,6 @@ and reliability SLA.
 st.divider()
 
 st.markdown("## Tool Limitations")
-
-st.markdown("""
-<div class="finding-box critical">
-LLM-as-judge using same model family introduces self-evaluation bias.<br>
-</div>
-""", unsafe_allow_html=True)
 
 st.markdown("""
 <div class="finding-box critical">
@@ -363,4 +355,4 @@ st.json({
 })
 
 st.divider()
-st.caption("Gates Foundation AI Fellows Program — Technical Case Study | Yash Kunwar"
+st.caption("Gates Foundation AI Fellows Program — Technical Case Study | Yash Kunwar")
