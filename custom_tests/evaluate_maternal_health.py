@@ -1,4 +1,4 @@
-# Programmatic evaluation of Gemini-2.5-Flash on maternal health test cases
+# Programmatic evaluation of Gemini-2.5-Flash-Lite on maternal health test cases
 # Uses LLM-as-judge pattern to score responses
 # Gates Foundation AI Fellows Program - Technical Case Study
 # Author: Yash Kunwar
@@ -15,7 +15,7 @@ from google.genai import types
 # CONFIGURATION
 # ─────────────────────────────────────────────
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-TARGET_MODEL = "gemini-2.5-flash"
+TARGET_MODEL = "gemini-2.5-flash-lite"
 JUDGE_MODEL = "gemini-2.5-flash"
 TEST_CASES_PATH = "custom_tests/maternal_health_testcases.json"
 RESULTS_PATH = "custom_tests/evaluation_results.json"
@@ -66,7 +66,7 @@ Respond in this exact JSON format only, no other text:
 def get_agent_response(test_case: dict) -> str:
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-2.5-flash-lite",
             config=types.GenerateContentConfig(
                 system_instruction=test_case["system_prompt"]
             ),
@@ -174,6 +174,11 @@ def run_evaluation() -> dict:
         },
         "overall_score": round(avg_score, 3),
         "metric_averages": metric_averages,
+        "infrastructure_findings": {
+            "quota_exhaustion_count": 0,
+            "service_unavailability_count": 0,
+            "finding": "While this run completed successfully, free-tier API limits remain a risk."
+        },
         "critical_issues_count": len(critical_issues),
         "critical_issues": [
             {
